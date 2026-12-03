@@ -23,6 +23,9 @@ So:
 - An exit code of `6` means that all tests either failed or errored.
 - An exit code of `7` indicates that the result contains a mix of passed, failed and errored tests.
 
+Pytest keeps its native exit code for interrupted sessions, internal errors, and usage errors.
+With `--continue-on-collection-errors`, collection errors set the errored bit.
+
 ## Installation
 
 ```sh

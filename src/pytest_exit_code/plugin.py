@@ -11,6 +11,8 @@ class ExitCodePlugin:
 
     @pytest.hookimpl
     def pytest_collectreport(self, report: pytest.CollectReport) -> None:
+        if report.failed:
+            self.exit_code |= ExitCode.TESTS_ERRORED
         if report.skipped:
             self.exit_code |= ExitCode.TESTS_SKIPPED
 
@@ -35,7 +37,14 @@ class ExitCodePlugin:
                 self.exit_code |= ExitCode.TESTS_SKIPPED
 
     @pytest.hookimpl
-    def pytest_sessionfinish(self, session: pytest.Session):
+    def pytest_sessionfinish(self, session: pytest.Session, exitstatus: int) -> None:
+        if exitstatus not in (
+            pytest.ExitCode.OK,
+            pytest.ExitCode.TESTS_FAILED,
+            pytest.ExitCode.NO_TESTS_COLLECTED,
+        ):
+            return
+
         if self.exit_code > ExitCode.TESTS_PASSED:
             session.exitstatus = self.exit_code
         else:

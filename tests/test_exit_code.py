@@ -83,3 +83,44 @@ def test_collection_skip_sets_the_skipped_bit(pytester) -> None:
 
     result.assert_outcomes(passed=1, skipped=1)
     assert result.ret == ExitCode.TESTS_PASSED | ExitCode.TESTS_SKIPPED
+
+
+def test_collection_error_preserves_interrupted_exit(pytester) -> None:
+    pytester.makepyfile("raise RuntimeError('collection failed')")
+
+    result = pytester.runpytest()
+
+    result.assert_outcomes(errors=1)
+    assert result.ret == pytest.ExitCode.INTERRUPTED
+
+
+def test_collection_error_sets_error_bit_when_collection_continues(pytester) -> None:
+    pytester.makepyfile(
+        test_pass="def test_pass(): pass",
+        test_collection_error="raise RuntimeError('collection failed')",
+    )
+
+    result = pytester.runpytest("--continue-on-collection-errors")
+
+    result.assert_outcomes(passed=1, errors=1)
+    assert result.ret == ExitCode.TESTS_PASSED | ExitCode.TESTS_ERRORED
+
+
+def test_interrupt_preserves_exit_after_skip(pytester) -> None:
+    pytester.makepyfile(
+        """
+        import pytest
+
+        @pytest.mark.skip
+        def test_skip():
+            pass
+
+        def test_interrupt():
+            raise KeyboardInterrupt
+        """
+    )
+
+    result = pytester.runpytest_subprocess()
+
+    result.assert_outcomes(skipped=1)
+    assert result.ret == pytest.ExitCode.INTERRUPTED

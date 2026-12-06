@@ -36,6 +36,10 @@ Paths are relative to the pytest root directory unless absolute. Repeat the
 option to include multiple paths. The filter applies to skips during collection
 and test execution. Other outcome flags are unaffected.
 
+Add `--exit-code-show-skipped` to print the unique node IDs that set the skipped
+bit in pytest's terminal summary. The list includes collection skips and
+individual parametrized tests. Expected failures are excluded.
+
 ## Installation
 
 ```sh
